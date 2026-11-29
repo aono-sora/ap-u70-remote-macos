@@ -41,10 +41,34 @@ It also exposes settings that the unit's remote and front panel do not offer (fo
 - Out-of-range values (EQ beyond ±6 dB, volume outside 0–79) are rejected when the frame is built.
 - These checks reduce risk but do not remove it. **Keep the volume low when trying anything new.**
 
+## Download (prebuilt app)
+
+The zip on the [Releases](https://github.com/aono-sora/ap-u70-remote-macos/releases) page contains a prebuilt app. You do not need Xcode just to use it.
+
+> **This app is not notarized by Apple.** It is only ad-hoc signed: the developer is not verified and Apple has not scanned it for malware. You must explicitly allow it on first launch. Use it only if you are comfortable with that; otherwise read the source and build it yourself.
+
+### First launch (macOS 15 or later)
+
+1. Unzip and move `AP-U70 Remote.app` to the Applications folder.
+2. Open the app. A warning says Apple cannot check it; press "Done" (not "Move to Trash").
+3. Open System Settings → Privacy & Security, scroll down and click "Open Anyway". The button is available for about an hour after you try to open the app.
+4. Confirm with "Open Anyway" or "Open", and enter your login password if asked.
+
+Reference: [Apple Support, "Safely open apps on your Mac"](https://support.apple.com/en-us/102445). Wording may differ between macOS versions. On macOS 14 or earlier, right-click the app → Open (not tested by the author).
+
+### Input Monitoring
+
+To talk to the unit, turn on `AP-U70 Remote` in System Settings → Privacy & Security → Input Monitoring, then quit and reopen the app.
+
+### After updating to a new version
+
+You may have to allow the app again. If Input Monitoring is on but the unit is not detected, remove `AP-U70 Remote` from the list with "−" and add it again.
+
 ## Requirements
 
 - macOS 13 or later, a USB connection to the unit.
-- Xcode (the Command Line Tools alone cannot build the SwiftUI app).
+- To build from source: Xcode (the Command Line Tools alone cannot build the SwiftUI app).
+- Tested on macOS 27 on Apple silicon. The prebuilt app also contains Intel code, but Intel Macs and macOS 26 or earlier are untested.
 - The first launch asks for **Input Monitoring** permission (System Settings → Privacy & Security). Without it the unit is not detected.
 
 ## Build
@@ -56,7 +80,7 @@ swift run APU70SelfTest          # protocol-layer self-check against recorded by
 swift run apu70ctl status        # command-line tool
 ```
 
-The app is not notarized. On another Mac, right-click → Open the first time. The app lives in the menu bar (no Dock icon).
+An app you build on your own Mac opens directly. If you copy it to another Mac, follow "First launch" above. The app lives in the menu bar (no Dock icon). After rebuilding, you may have to allow Input Monitoring again.
 
 ## Known issues
 
