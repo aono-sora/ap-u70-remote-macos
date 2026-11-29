@@ -89,10 +89,10 @@ public enum Commands {
     /// 左右バランスの範囲。0 が中央、負が左寄り、正が右寄り。
     public static let balanceRange = -12...12
 
-    /// 左右バランス。データは符号付き1バイト。本体の値は 正=左寄り（耳で確認）なので、符号を反転して送る。
+    /// 左右バランス。データは符号付き1バイト。本体の値も 負=左寄り、正=右寄り（耳で確認）なので、そのまま送る。
     public static func balance(_ v: Int) -> Frame? {
         guard balanceRange.contains(v) else { return nil }
-        return Frame(type: Frame.Kind.set, function: FuncID.balance, data: [UInt8(bitPattern: Int8(-v))])
+        return Frame(type: Frame.Kind.set, function: FuncID.balance, data: [UInt8(bitPattern: Int8(v))])
     }
 
     public static var eqFlat: Frame {

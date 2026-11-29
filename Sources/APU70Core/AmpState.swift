@@ -39,7 +39,7 @@ public struct AmpState: Equatable {
         case FuncID.mute where !d.isEmpty:
             mute = d[0] != 0
         case FuncID.balance where !d.isEmpty:
-            balance = -Int(Int8(bitPattern: d[0]))   // 本体の値は 正=左寄り
+            balance = Int(Int8(bitPattern: d[0]))   // 負=左寄り、正=右寄り
         case FuncID.input where !d.isEmpty:
             input = d[0]
         case FuncID.maxVolume where !d.isEmpty:
