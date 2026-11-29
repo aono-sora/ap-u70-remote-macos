@@ -4,7 +4,7 @@
 > - This is an **unofficial, third-party** tool. It is **not affiliated with, endorsed by, or supported by** the manufacturer of the amplifier.
 > - It was built by **reverse-engineering** the USB protocol and is **work in progress and incomplete**. Many functions are untested.
 > - It sends commands to real hardware, including **volume**. A wrong value can **damage your speakers or hearing**. **Use entirely at your own risk** (see [LICENSE](LICENSE): no warranty).
-> - Tested only with **one unit, firmware V1.000fB202**, on macOS. It may not work, or may misbehave, with other units or firmware.
+> - Tested only with **one unit, firmware V1.000fB202**, on macOS. It may not work, or may misbehave, with other units or firmware. **It is not guaranteed to work with every unit.**
 
 A menu-bar app and command-line tool for macOS that control the **YAMAHA AP-U70** USB amplifier over USB (HID).
 It also exposes settings that the unit's remote and front panel do not offer (for example, fine-grained EQ).
@@ -60,6 +60,7 @@ The app is not notarized. On another Mac, right-click → Open the first time. T
 
 ## Known issues
 
+- In the author's setup, a USB cable once prevented the connection. If the unit is not detected, try another cable.
 - Power-cycling the unit sometimes resets settings (maximum volume, EQ, volume); the conditions are not understood. The app re-reads all values after power-on.
 - With fast dial turns on the unit, some notifications may be missed. Use "再取得" (refresh) to resync.
 - Only one unit is supported (the first one found).
