@@ -31,7 +31,7 @@ public enum AmpInput: String, CaseIterable, Identifiable {
     }
 }
 
-public let dspProgramNames = ["HALL", "JAZZ", "CHURCH", "GAME", "MOVIE", "LIVE", "VDD"]  // 並びは仮説
+public let dspProgramNames = ["HALL", "JAZZ", "CHURCH", "GAME", "MOVIE", "LIVE", "VDD"]  // 番号0〜6の順（実機で確認）
 public let eqBandLabels = ["63", "160", "400", "1k", "2.5k", "6.3k", "16k"]
 
 /// 設定/取得フレームの組み立て。値が範囲外なら nil（送らない）。

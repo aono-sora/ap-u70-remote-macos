@@ -250,7 +250,7 @@ struct ContentView: View {
                     }
                     Text("\(Int(livenessDraft))").monospacedDigit().frame(width: 24)
                 }
-                Text("Liveness は HALL と JAZZ でのみ有効。プログラム名の並びは仮説です。").font(.caption2).foregroundStyle(.secondary)
+                Text("Liveness は HALL と JAZZ でのみ有効です。").font(.caption2).foregroundStyle(.secondary)
             }
         }.padding(6)
     }

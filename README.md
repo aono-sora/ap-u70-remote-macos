@@ -22,8 +22,8 @@ It also exposes settings that the unit's remote and front panel do not offer (fo
 | Maximum-volume setting (the unit caps at 90%) | verified |
 | 7-band EQ (±6 dB), flat | verified |
 | 3 user EQ presets (stored in the app) | available (separate from the unit's own presets) |
-| DSP program select / off, Liveness | verified that commands are accepted; **sound effect not verified by ear** |
-| DSP program names (HALL, JAZZ, …) | **hypothesis** (order unconfirmed) |
+| DSP program select / off (HALL, JAZZ, CHURCH, GAME, MOVIE, LIVE, VDD) | verified (program names, switching, audible effect) |
+| Liveness | verified that commands are accepted; **sound effect not verified by ear** |
 | Other DSP parameters, the unit's built-in EQ presets, D-RANGE | **not implemented** |
 | Notifications from the unit's dial and buttons | verified |
 
