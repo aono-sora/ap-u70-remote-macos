@@ -23,7 +23,7 @@ It also exposes settings that the unit's remote and front panel do not offer (fo
 | 7-band EQ (±6 dB), flat | verified |
 | 3 user EQ presets (stored in the app) | available (separate from the unit's own presets) |
 | DSP program select / off (HALL, JAZZ, CHURCH, GAME, MOVIE, LIVE, VDD) | verified (program names, switching, audible effect) |
-| Liveness | verified that commands are accepted; **sound effect not verified by ear** |
+| Liveness | verified (including the audible effect) |
 | Other DSP parameters, the unit's built-in EQ presets, D-RANGE | **not implemented** |
 | Notifications from the unit's dial and buttons | verified |
 
@@ -72,7 +72,7 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md) (in Japanese). Entries are marked ◎ v
 
 ## Third-party material
 
-This repository contains **only original source code and documentation**. It does **not** include, copy, or redistribute any file, code, text, image, or binary provided by the manufacturer of the amplifier, such as its SDK, sample code, libraries (DLLs), the Windows application, help files, or manuals.
+This repository contains **only original source code and documentation**. It does **not** include any file, code, text, image, or binary provided by the manufacturer of the amplifier, such as its SDK, sample code, libraries (DLLs), the Windows application, help files, or manuals.
 
 The protocol notes in [docs/PROTOCOL.md](docs/PROTOCOL.md) were written independently, based on observation of the unit's USB communication and on interoperability analysis. They are provided for interoperability with hardware the user owns. Function identifiers and values are described as facts about the interface, not as a reproduction of any vendor document.
 
