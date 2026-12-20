@@ -84,12 +84,12 @@ struct ContentView: View {
         if amp.state.powerTransition {
             ProgressView().controlSize(.small)
             Text("起動中…").font(.caption)
-        } else if amp.state.power == true {
-            Button { amp.setPower(false) } label: { Label("電源 OFF", systemImage: "power") }
+        } else if let on = amp.state.power {
+            // 文字と色は「現在の状態」を表す。押すと反対の状態に切り替える。
+            Button { amp.setPower(!on) } label: { Label(on ? "電源 ON" : "電源 OFF", systemImage: "power") }
+                .buttonStyle(PowerButtonStyle(isOn: on))
                 .disabled(!amp.connected)
-        } else if amp.state.power == false {
-            Button { amp.setPower(true) } label: { Label("電源 ON", systemImage: "power") }
-                .buttonStyle(.borderedProminent).disabled(!amp.connected)
+                .help(on ? "押すと電源を切ります" : "押すと電源を入れます")
         }
     }
 
@@ -271,6 +271,28 @@ struct ContentView: View {
     }
 }
 
+
+/// 電源ボタン。ONは青く押し込まれた見た目、OFFは灰色で浮いた見た目。
+struct PowerButtonStyle: ButtonStyle {
+    let isOn: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let sunken = isOn || configuration.isPressed
+        let shape = RoundedRectangle(cornerRadius: 6)
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .offset(y: sunken ? 1 : 0)
+            .background(shape.fill(isOn ? Color(red: 0.0, green: 0.45, blue: 0.95) : Color(white: 0.55))
+                .shadow(color: .black.opacity(sunken ? 0 : 0.35), radius: 1, y: 1.5))
+            // 凹み: 上の縁に影。浮き: 下に影。
+            .overlay(shape.stroke(Color.black.opacity(0.45), lineWidth: 3)
+                .blur(radius: 1.5).offset(y: 1.5).mask(shape).opacity(sunken ? 1 : 0))
+            .opacity(isEnabled ? 1 : 0.5)
+    }
+}
 
 /// 縦型スライダー（整数刻み）。ドラッグ中は onEditing(true)、離したら onEditing(false)。
 struct VerticalSlider: View {
