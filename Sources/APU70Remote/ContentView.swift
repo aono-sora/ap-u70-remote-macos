@@ -65,7 +65,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Circle().fill(amp.connected ? .green : .red).frame(width: 10, height: 10)
-                Text(amp.status).font(.headline)
+                Text(amp.status).font(.headline).lineLimit(1).truncationMode(.tail)
                 Spacer()
                 powerButton
                 Button("再取得") { amp.refreshAll() }.disabled(!amp.connected)
@@ -76,20 +76,14 @@ struct ContentView: View {
                 if let f = amp.state.firmware { Text("FW \(f)") }
                 if let p = amp.state.power { Text("電源 \(p ? "ON" : "OFF")") }
             }.font(.caption).foregroundStyle(.secondary)
+            .lineLimit(1).frame(height: 14, alignment: .leading)
         }
     }
 
     // MARK: 電源
-    @ViewBuilder private var powerButton: some View {
-        if amp.state.powerTransition {
-            ProgressView().controlSize(.small)
-            Text("起動中…").font(.caption)
-        } else if let on = amp.state.power {
-            // 文字と色は「現在の状態」を表す。押すと反対の状態に切り替える。
-            Button { amp.setPower(!on) } label: { Label(on ? "電源 ON" : "電源 OFF", systemImage: "power") }
-                .buttonStyle(PowerButtonStyle(isOn: on))
-                .disabled(!amp.connected)
-                .help(on ? "押すと電源を切ります" : "押すと電源を入れます")
+    private var powerButton: some View {
+        PowerButton(power: amp.state.power, transition: amp.state.powerTransition, connected: amp.connected) {
+            amp.setPower($0)
         }
     }
 
@@ -98,10 +92,14 @@ struct ContentView: View {
         VStack(alignment: .leading) {
             HStack {
                 Text(amp.state.volume == nil ? "-" : String(Int(volumeDraft))).font(.system(size: 34, weight: .semibold).monospacedDigit())
+                    .frame(width: 48, alignment: .leading)
                 Text("（上限 \(amp.volumeCap)）").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Toggle(isOn: Binding(get: { amp.state.mute ?? false }, set: { amp.setMute($0) })) {
-                    Label("ミュート", systemImage: (amp.state.mute ?? false) ? "speaker.slash.fill" : "speaker.wave.2")
+                    HStack(spacing: 4) {
+                        Image(systemName: (amp.state.mute ?? false) ? "speaker.slash.fill" : "speaker.wave.2").frame(width: 18)
+                        Text("ミュート")
+                    }
                 }.toggleStyle(.button)
             }
             Slider(value: $volumeDraft, in: 0...Double(max(amp.volumeCap, 1)), step: 1) { editing in
@@ -135,9 +133,9 @@ struct ContentView: View {
     private var inputSection: some View {
         HStack {
             ForEach(AmpInput.allCases) { i in
-                Button(i.rawValue) { amp.setInput(i) }
-                    .buttonStyle(.bordered)
-                    .tint(amp.state.input == i.code ? .accentColor : nil)
+                // 本体から取得した現在の入力を、青く凹んだボタンで示す
+                Button { amp.setInput(i) } label: { Text(i.rawValue).lineLimit(1).frame(width: 62, height: 18) }
+                    .buttonStyle(StateButtonStyle(isOn: amp.state.input == i.code, hPadding: 4))
                     .disabled(!amp.controlsEnabled)
             }
         }.padding(6)
@@ -203,19 +201,23 @@ struct ContentView: View {
     private var eqPresetRow: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Button(registeringEQ ? "登録中…" : "登録") { registeringEQ.toggle() }
+                Button { registeringEQ.toggle() } label: {
+                    Text(registeringEQ ? "登録中…" : "登録").frame(width: 48)
+                }
                     .buttonStyle(.bordered)
                     .tint(registeringEQ ? .orange : nil)
                 ForEach(0..<AmpController.eqPresetCount, id: \.self) { i in
                     let preset = amp.eqPresets[i]
                     let isCurrent = preset != nil && preset == amp.state.eq
-                    Button(preset == nil ? "プリセット\(i + 1)（空）" : "プリセット\(i + 1)") {
+                    Button {
                         if registeringEQ {
                             amp.saveEQPreset(i, values: eqDraft.map { Int($0.rounded()) })
                             registeringEQ = false
                         } else if let v = amp.applyEQPreset(i) {
                             eqDraft = v.map(Double.init)
                         }
+                    } label: {
+                        Text(preset == nil ? "プリセット\(i + 1)（空）" : "プリセット\(i + 1)").frame(width: 92)
                     }
                     .buttonStyle(.bordered)
                     .tint(registeringEQ ? .orange : (isCurrent ? .accentColor : nil))
@@ -223,36 +225,40 @@ struct ContentView: View {
                 }
                 Spacer()
             }
-            if registeringEQ {
-                Text("記録先のプリセットを押してください（いまのスライダーの値を保存します）。もう一度「登録中…」を押すと取り消します。")
-                    .font(.caption).foregroundStyle(.orange)
-            }
+            Text("記録先のプリセットを押してください（いまのスライダーの値を保存します）。もう一度「登録中…」を押すと取り消します。")
+                .font(.caption).foregroundStyle(.orange)
+                .frame(height: 30, alignment: .topLeading)
+                .opacity(registeringEQ ? 1 : 0)
         }
     }
 
     // MARK: DSP
     private var dspSection: some View {
         VStack(alignment: .leading) {
-            HStack {
-                Button("OFF") { amp.setDSP(nil) }
-                    .buttonStyle(.bordered).tint(amp.state.dspOn == false ? .accentColor : nil)
+            HStack(spacing: 4) {
+                dspButton("OFF", isOn: amp.state.dspOn == false) { amp.setDSP(nil) }
                 ForEach(0..<7, id: \.self) { i in
-                    Button(dspProgramNames[i]) { amp.setDSP(i) }
-                        .buttonStyle(.bordered)
-                        .tint(amp.state.dspOn == true && amp.state.dspProgram == i ? .accentColor : nil)
+                    dspButton(dspProgramNames[i], isOn: amp.state.dspOn == true && amp.state.dspProgram == i) { amp.setDSP(i) }
                 }
             }.disabled(!amp.controlsEnabled)
-            if let p = amp.state.dspProgram {
-                HStack {
-                    Text("Liveness（\(dspProgramNames[p])）").font(.caption)
-                    Slider(value: $livenessDraft, in: 0...10, step: 1) { editing in
-                        if !editing { amp.setLiveness(program: p, value: Int(livenessDraft)) }
-                    }
-                    Text("\(Int(livenessDraft))").monospacedDigit().frame(width: 24)
+            // Liveness が効くのは HALL と JAZZ だけ。それ以外は場所を残したままグレーにして操作できなくする
+            let p: Int? = amp.state.dspOn == true && (amp.state.dspProgram == 0 || amp.state.dspProgram == 1) ? amp.state.dspProgram : nil
+            HStack {
+                Text("Liveness（\(p.map { dspProgramNames[$0] } ?? "-")）").font(.caption).frame(width: 130, alignment: .leading)
+                Slider(value: p == nil ? .constant(0) : $livenessDraft, in: 0...10, step: 1) { editing in
+                    if !editing, let p { amp.setLiveness(program: p, value: Int(livenessDraft)) }
                 }
-                Text("Liveness は HALL と JAZZ でのみ有効です。").font(.caption2).foregroundStyle(.secondary)
+                Text(p == nil ? "-" : "\(Int(livenessDraft))").monospacedDigit().frame(width: 24)
             }
+            .disabled(p == nil || !amp.controlsEnabled)
+            .opacity(p == nil ? 0.4 : 1)
+            Text("Liveness は HALL と JAZZ でのみ有効です。").font(.caption2).foregroundStyle(.secondary)
         }.padding(6)
+    }
+
+    private func dspButton(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).font(.system(size: 11, weight: .semibold)).lineLimit(1).frame(width: 50, height: 18) }
+            .buttonStyle(StateButtonStyle(isOn: isOn, hPadding: 2))
     }
 
     // MARK: ログ
@@ -272,9 +278,40 @@ struct ContentView: View {
 }
 
 
-/// 電源ボタン。ONは青く押し込まれた見た目、OFFは灰色で浮いた見た目。
-struct PowerButtonStyle: ButtonStyle {
+/// 電源ボタン。ON・OFF・起動中・状態不明のどれでも同じ大きさにする。
+struct PowerButton: View {
+    let power: Bool?
+    let transition: Bool
+    let connected: Bool
+    let action: (Bool) -> Void
+
+    var body: some View {
+        // 文字と色は「現在の状態」を表す。押すと反対の状態に切り替える。
+        Button { if let power { action(!power) } } label: {
+            HStack(spacing: 6) {
+                Group {
+                    if transition { ProgressView().controlSize(.small).scaleEffect(0.8) }
+                    else { Image(systemName: "power") }
+                }.frame(width: 16, height: 16)
+                Text(title)
+            }.frame(width: 88, height: 18)
+        }
+        .buttonStyle(StateButtonStyle(isOn: power == true && !transition))
+        .disabled(!connected || transition || power == nil)
+        .help(power == true ? "押すと電源を切ります" : "押すと電源を入れます")
+    }
+
+    private var title: String {
+        if transition { return "起動中…" }
+        guard let power else { return "電源 -" }
+        return power ? "電源 ON" : "電源 OFF"
+    }
+}
+
+/// 状態を示すボタン。ON（選択中）は青く押し込まれた見た目、それ以外は灰色で浮いた見た目。
+struct StateButtonStyle: ButtonStyle {
     let isOn: Bool
+    var hPadding: CGFloat = 10
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -283,7 +320,7 @@ struct PowerButtonStyle: ButtonStyle {
         configuration.label
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 10).padding(.vertical, 4)
+            .padding(.horizontal, hPadding).padding(.vertical, 4)
             .offset(y: sunken ? 1 : 0)
             .background(shape.fill(isOn ? Color(red: 0.0, green: 0.45, blue: 0.95) : Color(white: 0.55))
                 .shadow(color: .black.opacity(sunken ? 0 : 0.35), radius: 1, y: 1.5))

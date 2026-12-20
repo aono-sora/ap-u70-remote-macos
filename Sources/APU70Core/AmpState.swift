@@ -48,7 +48,8 @@ public struct AmpState: Equatable {
             eq = d[1...7].map { Int(Int8(bitPattern: $0)) }
         case FuncID.dspMode where d.count >= 2:
             dspOn = d[0] != 0
-            dspProgram = d[1] < 7 ? Int(d[1]) : nil
+            // VDD を選ぶと番号が 0x16 で返る。上位4ビットの意味は不明なので、下位4ビットを番号として読む
+            dspProgram = d[1] & 0x0F < 7 ? Int(d[1] & 0x0F) : nil
         case FuncID.liveness where d.count >= 2 && f.type != Frame.Kind.notify:
             liveness[Int(d[0])] = Int(d[1])
         case 0x04 where f.type == Frame.Kind.getResponse && d.count > 2:

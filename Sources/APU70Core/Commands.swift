@@ -13,7 +13,8 @@ public enum FuncID {
 }
 
 public enum AmpInput: String, CaseIterable, Identifiable {
-    case usb = "USB", aux1Analog = "AUX1-AN", pcDigital = "PC-DG", pcAnalog = "PC-AN", aux1Digital = "AUX1-DG", aux2 = "AUX2"
+    // 宣言の順が画面の並び順になる
+    case usb = "USB", pcDigital = "PC-DG", pcAnalog = "PC-AN", aux1Digital = "AUX1-DG", aux1Analog = "AUX1-AN", aux2 = "AUX2"
     public var id: String { rawValue }
     public var code: UInt8 {
         switch self {

@@ -66,6 +66,9 @@ eq(s.volume, 57, "state volume"); eq(s.mute, false, "state mute"); eq(s.maxVolum
 eq(s.power, true, "state power"); eq(s.eq ?? [], [0, 0, 0, 0, 0, 0, 0], "state eq")
 eq(s.dspOn, false, "state dsp on"); eq(s.dspProgram, 6, "state dsp prog")
 eq(s.volumeCap(uiLimit: 60), 40, "volume cap at 50%")
+var vdd = AmpState()
+vdd.apply(Frame(type: Frame.Kind.setResponse, function: FuncID.dspMode, data: [0x01, 0x16, 0x0F, 0x01, 0x01]))
+eq(vdd.dspProgram, 6, "state dsp VDD (0x16)")
 var s2 = s; s2.maxVolumePercent = 75
 eq(s2.volumeCap(uiLimit: 60), 60, "volume cap at 75% (ui limit 60)")
 check(AmpState().volumeCap(uiLimit: 60) == 40, "volume cap unknown→安全側")
